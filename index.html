@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoBank - Digital Banking</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-university"></i> NeoBank
+            </div>
+            <div class="user-info">
+                <div class="balance" id="totalBalance">$12,450.75</div>
+                <div class="user-details">
+                    <div class="user-name">Samrat Maharjan</div>
+                    <div class="account-number">****1234</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon deposit">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="stat-value" data-target="8250" id="totalDeposits">$0</div>
+                    <div class="stat-label">Total Deposits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon withdraw">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="stat-value" data-target="2450" id="totalWithdrawals">$0</div>
+                    <div class="stat-label">Total Withdrawals</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon transfer">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="stat-value" data-target="3200" id="totalTransfers">$0</div>
+                    <div class="stat-label">Total Transfers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="stat-value" data-target="47" id="transactionCount">0</div>
+                    <div class="stat-label">Transactions</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard-grid">
+            <!-- Quick Actions -->
+            <div class="card quick-actions-card">
+                <h3 class="section-title">
+                    <i class="fas fa-bolt"></i> Quick Actions
+                </h3>
+                <div class="quick-actions">
+                    <button class="action-btn deposit-btn" data-action="deposit">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>Deposit</span>
+                    </button>
+                    <button class="action-btn withdraw-btn" data-action="withdraw">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Withdraw</span>
+                    </button>
+                    <button class="action-btn transfer-btn" data-action="transfer">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transfer</span>
+                    </button>
+                    <button class="action-btn pay-btn" data-action="pay">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Pay Bill</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card transactions-card">
+                <h3 class="section-title">
+                    <i class="fas fa-history"></i> Recent Transactions
+                    <button class="refresh-btn" onclick="loadTransactions()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </h3>
+                <div class="transactions-list" id="transactionsList">
+                    <div class="no-transactions">
+                        <i class="fas fa-inbox"></i>
+                        <p>No transactions yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-arrow-down"></i>
+                <h3>Deposit Money</h3>
+                <span class="close-btn" onclick="closeAllModals()">&times;</span>
+            </div>
+            <form class="transaction-form" id="depositForm">
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="depositAmount" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-row">
+                    <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Deposit Now</span>
+                        <div class="loading-spinner" style="display:none;"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-arrow-up"></i>
+                <h3>Withdraw Money</h3>
+                <span class="close-btn" onclick="closeAllModals()">&times;</span>
+            </div>
+            <form class="transaction-form" id="withdrawForm">
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="withdrawAmount" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-row">
+                    <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Withdraw Now</span>
+                        <div class="loading-spinner" style="display:none;"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="transferModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exchange-alt"></i>
+                <h3>Transfer Money</h3>
+                <span class="close-btn" onclick="closeAllModals()">&times;</span>
+            </div>
+            <form class="transaction-form" id="transferForm">
+                <div class="form-group">
+                    <label>Recipient Account</label>
+                    <input type="text" id="recipientAccount" placeholder="Enter account number" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="transferAmount" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-row">
+                    <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Transfer Now</span>
+                        <div class="loading-spinner" style="display:none;"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="payModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-credit-card"></i>
+                <h3>Pay Bill</h3>
+                <span class="close-btn" onclick="closeAllModals()">&times;</span>
+            </div>
+            <form class="transaction-form" id="payForm">
+                <div class="form-group">
+                    <label>Merchant</label>
+                    <select id="merchant" required>
+                        <option value="">Select merchant</option>
+                        <option value="electricity">Electricity Bill</option>
+                        <option value="internet">Internet Bill</option>
+                        <option value="phone">Phone Bill</option>
+                        <option value="credit-card">Credit Card</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="payAmount" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-row">
+                    <button type="button" class="btn btn-secondary" onclick="closeAllModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Pay Now</span>
+                        <div class="loading-spinner" style="display:none;"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
